@@ -1,39 +1,55 @@
 # Breast Cancer Detection Project
 
-This project focuses on building a machine learning model to detect breast cancer based on features computed from digitized images of fine needle aspirate (FNA) of a breast mass. The goal is to classify tumors as either benign (non-cancerous) or malignant (cancerous).
+A binary classification machine learning project using **Logistic Regression** on the **Breast Cancer Wisconsin (Diagnostic)** dataset to predict whether a tumor is **Malignant** (`0`) or **Benign** (`1`) based on digitized fine needle aspirate (FNA) cell nucleus measurements.
 
-**Dataset**
+## Dataset Overview
+- **Source:** `sklearn.datasets.load_breast_cancer()` (Breast Cancer Wisconsin Diagnostic Dataset)
+- **Shape:** `569` samples and `30` numeric (`float64`) features (with `0` missing values)
+- **Target Classes:**
+  - `0`: Malignant
+  - `1`: Benign
+- **Feature Groups:** Mean, standard error (`error`), and worst (`worst`) values across 10 cell nucleus characteristics (such as radius, texture, perimeter, area, smoothness, compactness, concavity, concave points, symmetry, and fractal dimension).
 
-The dataset used is the Breast Cancer Wisconsin (Diagnostic) Dataset, which contains 30 features representing various characteristics of the cell nuclei (e.g., radius, texture, perimeter, area, smoothness) calculated from FNA images.
+## Workflow & Key Steps
+1. **Exploratory Data Analysis (EDA):**
+   - Inspected dataset dimensions (`.shape`), info (`.info()`), summary statistics (`.describe()`), column names, and data types.
+   - Plotted a correlation heatmap (`df.corr()`) highlighting strong positive correlations among size-related features (e.g., radius, perimeter, and area).
+   - Visualized `mean radius` distribution (histogram with KDE), `mean radius` vs. `mean perimeter` scatter plot by target class, and a `mean concavity` boxplot across tumor types.
+   - Inspected top influential features based on absolute Logistic Regression coefficients (`np.abs(clf.coef_[0])`).
+2. **Train-Test Split & Preprocessing:**
+   - Split the dataset using `train_test_split(..., test_size=0.2, random_state=42)` (`455` training samples and `114` test samples).
+   - Standardized features using `StandardScaler` (`fit_transform` on `X_train`, `transform` on `X_test`) to prevent data leakage.
+3. **Model Training & Evaluation:**
+   - Trained a `LogisticRegression(max_iter=1000, random_state=0)` classifier (`clf`) on scaled training data.
+   - Evaluated on the held-out test set (`114` samples) and ran 5-fold stratified cross-validation (`StratifiedKFold(n_splits=5, shuffle=True, random_state=42)`) using a `Pipeline` of `StandardScaler` and `LogisticRegression`.
+4. **Model Persistence:**
+   - Saved the model artifact to `Breast_Cancer_detection-prj.sav` using `joblib`.
 
-**1. Methodology**
+## Results & Model Performance
 
-**Exploratory Data Analysis (EDA):**
+### Hold-Out Test Set (`test_size = 0.2`, 114 samples)
+- **Test Accuracy:** **97.37%**
 
-* Initial data inspection (.head(), .info(), .describe(), .shape).
+#### Confusion Matrix
+| Actual \ Predicted | Malignant (`0`) | Benign (`1`) |
+| :--- | :---: | :---: |
+| **Malignant (`0`)** | `41` (True Negative) | `2` (False Positive) |
+| **Benign (`1`)** | `1` (False Negative) | `70` (True Positive) |
 
-* Visualization of feature distributions (histograms, scatter plots, box plots) to understand patterns and relationships between features and the target variable.
+#### Classification Report
+| Class | Precision | Recall | F1-Score | Support |
+| :--- | :---: | :---: | :---: | :---: |
+| **Malignant (`0`)** | `0.98` | `0.95` | `0.96` | `43` |
+| **Benign (`1`)** | `0.97` | `0.99` | `0.98` | `71` |
+| **Accuracy** | | | `0.97` | `114` |
+| **Macro Avg** | `0.97` | `0.97` | `0.97` | `114` |
+| **Weighted Avg** | `0.97` | `0.97` | `0.97` | `114` |
 
-* Correlation analysis using heatmaps to identify highly correlated features within malignant and benign groups.
+### 5-Fold Stratified Cross-Validation (`Pipeline`: `StandardScaler` + `LogisticRegression`)
+- **Fold Accuracies:** `[0.97368421, 0.94736842, 0.96491228, 0.99122807, 0.99115044]`
+- **Mean CV Accuracy:** **0.9737** (`97.37%`)
+- **Standard Deviation:** **0.0166**
 
-**2. Data Preprocessing:**
-
-* **Feature Scaling Correction:** A critical aspect of this project involved correctly implementing StandardScaler to prevent data leakage. Initially, scaling was incorrectly applied to the entire dataset before the train-test split. This was rectified by ensuring StandardScaler was fitted only on the training data (X_train) and then used to transform both X_train and X_test.
-
-**3. Model Training:**
-
-A Logistic Regression model was chosen for classification.
-The model was trained on the preprocessed training data (X_train, y_train).
-
-**4. Model Evaluation:**
-
-* **Accuracy Score:** Evaluated the model's performance on the unseen test set.
-* **Confusion Matrix:** Provided a detailed breakdown of true positives, true negatives, false positives, and false negatives.
-* **Classification Report:** Offered precision, recall, and F1-score for each class.
-* **Cross-Validation with Pipeline:** A Pipeline incorporating StandardScaler and LogisticRegression was used with 5-fold stratified cross-validation to ensure unbiased evaluation and prevent data leakage.
-
-**Key Outcomes**
-* The Logistic Regression model achieved high accuracy and demonstrated robust predictive capability.
-* Correct implementation of feature scaling addressed data leakage, leading to reliable model evaluation and improved trustworthiness.
-Cross-validation confirmed the model's stability and robust performance, with consistent accuracy across different data folds.
-The project highlights the importance of correct data preprocessing steps, particularly feature scaling, to ensure reliable model evaluation and avoid misleading performance metrics due to data leakage.
+## Tech Stack
+- **Language:** Python 3
+- **Libraries:** `pandas`, `numpy`, `matplotlib`, `seaborn`, `scikit-learn`, `joblib`
